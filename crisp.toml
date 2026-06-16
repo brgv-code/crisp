@@ -1,0 +1,35 @@
+# crisp.toml — drop this in your repo root and edit one block.
+# crisp talks to any OpenAI-compatible endpoint, so the same code path
+# works for a local model OR a hosted API. Pick ONE [model] block.
+
+# ─── Option A: fully local & private (no key, nothing leaves your machine) ───
+[model]
+base_url    = "http://localhost:11434/v1"   # Ollama. (LM Studio: http://localhost:1234/v1)
+name        = "qwen2.5-coder:7b"             # ollama pull qwen2.5-coder:7b
+api_key_env = ""                             # empty = no auth
+grader_name = ""                             # "" = reuse `name` for the grader pass
+temperature = 0.0
+timeout     = 120
+
+# ─── Option B: hosted API (BYO key) — uncomment below  and delete the block above ───
+# [model]
+# base_url    = "https://openrouter.ai/api/v1"        # or https://api.openai.com/v1
+# name        = "anthropic/claude-sonnet-4-6"          # any model the endpoint serves
+# api_key_env = "OPENROUTER_API_KEY"                   # export this in your shell
+# grader_name = "openai/gpt-4o-mini"                   # cheaper model for the grader pass
+# temperature = 0.0
+# timeout     = 120
+
+[review]
+profile        = "quiet"     # quiet (default) | balanced | paranoid
+grade          = true        # run the second precision pass (recommended)
+max_file_bytes = 24000       # per-file content sent to the model
+
+# Never review these — let your linter/formatter own them. This is the
+# single biggest noise-reduction lever (see README).
+ignore = [
+  "*.lock", "*.min.js", "*.min.css", "*.map",
+  "**/dist/**", "**/build/**", "**/vendor/**", "**/node_modules/**",
+  "**/*.generated.*", "**/migrations/**",
+  "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock",
+]

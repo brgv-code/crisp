@@ -1,0 +1,7 @@
+{
+  "name": "floating-promise",
+  "diff": "diff --git a/svc.py b/svc.py\n--- a/svc.py\n+++ b/svc.py\n@@ -1,5 +1,8 @@\n import asyncio\n+\n+async def save(user):\n+    db.update(user)\n+\n def handler(user):\n+    save(user)\n     return \"ok\"\n",
+  "files": {"svc.py": "import asyncio\n\nasync def save(user):\n    db.update(user)\n\ndef handler(user):\n    save(user)\n    return \"ok\"\n"},
+  "golden": [{"file": "svc.py", "line": 7, "severity": "major", "match": ["await", "coroutine", "unawaited"]}],
+  "clean": false
+}

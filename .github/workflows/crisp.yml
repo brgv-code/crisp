@@ -1,0 +1,47 @@
+name: crisp review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0                       # need base branch for the diff
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run crisp
+        env:
+          # Set this secret in repo Settings → Secrets → Actions.
+          # Use whatever your crisp.toml names in api_key_env.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python3 crisp.py --base origin/${{ github.base_ref }} --format markdown > review.md
+          echo "exit_code=$?" >> "$GITHUB_ENV"
+          cat review.md
+
+      - name: Post review comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('review.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: "🔎 **crisp**\n\n" + body,
+            });
+
+      # Optional: make a blocking (critical/major) finding fail the check.
+      # - name: Gate
+      #   run: exit ${{ env.exit_code }}

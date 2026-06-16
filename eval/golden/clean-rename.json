@@ -1,0 +1,7 @@
+{
+  "name": "clean-rename-control",
+  "diff": "diff --git a/util.py b/util.py\n--- a/util.py\n+++ b/util.py\n@@ -1,2 +1,2 @@\n-def add(a, b):\n+def sum_two(a, b):\n     return a + b\n",
+  "files": {"util.py": "def sum_two(a, b):\n    return a + b\n"},
+  "golden": [],
+  "clean": true
+}
